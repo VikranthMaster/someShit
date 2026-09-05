@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CheRiTh</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0d1117; color: #c9d1d9; padding: 20px; }
+        h1 { color: #58a6ff; border-bottom: 1px solid #30363d; padding-bottom: 10px; }
+        .metrics-bar { display: flex; gap: 20px; margin-top: 15px; padding: 15px; background: #161b22; border: 1px solid #30363d; border-radius: 6px; }
+        .metric { font-size: 1.2em; font-weight: bold; color: #79c0ff; }
+        .alert-feed { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .CRITICAL { border-left: 5px solid #f85149; }
+        .HIGH { border-left: 5px solid #d29922; }
+        .MEDIUM { border-left: 5px solid #e3b341; }
+        .header-row { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; }
+        .timestamp { font-size: 0.85em; color: #8b949e; }
+    </style>
+</head>
+<body>
+
+    <h1>SkuWok</h1>
+    <p>Status: <span id="ws-status" style="color: #3fb950;">Connecting...</span></p>
+    
+    <div class="metrics-bar">
+        <div>Processing Rate: <span class="metric" id="fps">0.00</span> Flows/sec</div>
+        <div>Sustained Bandwidth: <span class="metric" id="mbps">0.00</span> Mbps</div>
+    </div>
+
+    <div class="alert-feed" id="feed">
+        <!-- Live alerts will be injected here -->
+    </div>
+
+        <script>
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = String(str ?? "");
+            return div.innerHTML;
+        }
+
+        const MAX_FEED_CARDS = 200;
+        let ws;
+        let reconnectDelay = 1000;
+
+        function connect() {
+            const wsHost = location.hostname || "localhost";
+            ws = new WebSocket(`ws://${wsHost}:8000/ws/alerts`);
+            const statusText = document.getElementById("ws-status");
+            const feed = document.getElementById("feed");
+
+            ws.onopen = () => {
+                statusText.innerText = "Connected to Data Diode Stream";
+                statusText.style.color = "#3fb950";
+                reconnectDelay = 1000;
+            };
+
+            ws.onclose = () => {
+                statusText.innerText = `Disconnected — retrying in ${reconnectDelay / 1000}s`;
+                statusText.style.color = "#f85149";
+                setTimeout(connect, reconnectDelay);
+                reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+            };
+
+            ws.onerror = () => ws.close();
+
+            ws.onmessage = (event) => {
+                const payload = JSON.parse(event.data);
+
+                if (payload.type === "METRICS") {
+                    document.getElementById("fps").innerText = payload.flows_per_sec;
+                    document.getElementById("mbps").innerText = payload.mbps_sustained;
+                }
+                else if (payload.type === "ALERT") {
+                    const alert = payload.data;
+                    const card = document.createElement("div");
+                    card.className = `card ${escapeHtml(alert.severity)}`;
+
+                    card.innerHTML = `
+                        <div class="header-row">
+                            <span>[${escapeHtml(alert.severity)}] ${escapeHtml(alert.threat_class)}</span>
+                            <span class="timestamp">Confidence: ${escapeHtml(alert.confidence_score)} | ${escapeHtml(new Date(alert.timestamp).toLocaleTimeString())}</span>
+                        </div>
+                        <div style="margin-bottom: 8px; color: #8b949e; font-size: 0.9em;">Flow: ${escapeHtml(alert.flow_id)}</div>
+                        <pre style="background-color: #010409; color: #ffffff; padding: 12px; border: 1px solid #30363d; border-radius: 6px; overflow-x: auto; margin: 0; font-family: monospace;">${escapeHtml(JSON.stringify(alert.evidence, null, 2))}</pre>
+                    `;
+
+                    feed.insertBefore(card, feed.firstChild);
+                    while (feed.children.length > MAX_FEED_CARDS) {
+                        feed.removeChild(feed.lastChild);
+                    }
+                }
+            };
+        }
+
+        connect();
+    </script>
+</body>
+</html>
