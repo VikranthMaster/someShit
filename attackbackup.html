@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkuWok Threat Simulator | SIH 2026</title>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: monospace; text-align: center; padding-top: 30px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 800px; margin: 30px auto; }
+        .btn { background-color: #21262d; color: #c9d1d9; border: 1px solid #30363d; padding: 20px; cursor: pointer; border-radius: 6px; text-align: left; }
+        .btn-e { border-left: 4px solid #f2cc60; }
+        #status { margin-top: 30px; color: #58a6ff; font-size: 16px; padding: 20px; background: #161b22; border: 1px solid #30363d; }
+    </style>
+</head>
+<body>
+    <h1>SkuWok Threat Simulator</h1>
+    <h3>Target Interface: wlan0</h3>
+
+    <div class="grid">
+        <button class="btn btn-e" onclick="launchRecon()">
+            <span style="color: #f2cc60; font-weight: bold;">[E] Recon & Port Scanning</span><br>
+            Simulates high destination-port fan-out across 30 ports.
+        </button>
+    </div>
+    <div id="status">System Ready. Awaiting attack execution...</div>
+    <script>
+   	const targetIP = "10.184.168.181"; 
+    
+    	function updateStatus(msg) { document.getElementById('status').innerText = msg; }
+    
+    	function launchRecon() {
+        	updateStatus("🔍 [E] Initiating Port Fan-out (Reconnaissance)...");
+        	let port = 8000;
+        
+        // Fires one request every 50ms to bypass mobile browser limits
+        	let scanner = setInterval(() => {
+        	    // Image objects bypass strict CORS and fetch queues on mobile
+            	new Image().src = `http://${targetIP}:${port}/ping?t=${Date.now()}`;
+            	port++;
+            
+            	if (port > 8030) {
+                	clearInterval(scanner);
+                	setTimeout(() => updateStatus("✅ [E] Recon scan complete. Check Dashboard."), 1000);
+            	}
+        	}, 50);
+    	}
+    </script>
+</body>
+</html>

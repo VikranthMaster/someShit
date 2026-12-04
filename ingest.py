@@ -1,6 +1,6 @@
 # ingest.py
 from nfstream import NFStreamer
-from detectors import ThreatDetector
+from detectorsbackup import ThreatDetector
 import json
 
 def process_live_traffic(interface="veth1"):

@@ -1,0 +1,92 @@
+<!-- attack.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkuWok // Traffic Generator Console</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-title">SkuWok Red-Team</span>
+            <span class="brand-tag">TRAFFIC GENERATOR</span>
+        </div>
+        <div class="status-cluster">
+            <span class="diode-badge">INTERFACE: WLAN0</span>
+        </div>
+    </header>
+
+    <main class="operator-container">
+        <div class="target-banner">
+            <span>TARGET ENCLAVE HOST</span>
+            <span id="target-ip-display" style="color: var(--accent-blue); font-weight: 600;">192.168.0.167</span>
+        </div>
+
+        <div class="vector-grid">
+            <button class="vector-card" onclick="launchDDoS()">
+                <div class="vector-header">
+                    <span class="vector-code">VECTOR A</span>
+                    <span class="vector-mitre">MITRE // T1498</span>
+                </div>
+                <div class="vector-title">Volumetric / Protocol Flood</div>
+                <div class="vector-desc">Dispatches high-frequency cache-busted connection bursts (>10 flows/sec) to trip rate heuristics.</div>
+            </button>
+
+            <button class="vector-card" onclick="launchC2Beacon()">
+                <div class="vector-header">
+                    <span class="vector-code">VECTOR B</span>
+                    <span class="vector-mitre">MITRE // T1071</span>
+                </div>
+                <div class="vector-title">Botnet C2 Beaconing</div>
+                <div class="vector-desc">Executes 5 periodic check-ins spaced at strict 1000ms intervals to trigger low-CoV & IsolationForest alerts.</div>
+            </button>
+
+            <button class="vector-card" onclick="launchDGA()">
+                <div class="vector-header">
+                    <span class="vector-code">VECTOR C</span>
+                    <span class="vector-mitre">MITRE // T1568.002</span>
+                </div>
+                <div class="vector-title">DGA & DNS Tunnelling</div>
+                <div class="vector-desc">Issues high-entropy alphanumeric domain lookups and oversized queries to trip Shannon entropy thresholds.</div>
+            </button>
+
+            <button class="vector-card" onclick="launchEncryptedMalware()">
+                <div class="vector-header">
+                    <span class="vector-code">VECTOR D</span>
+                    <span class="vector-mitre">MITRE // T1573</span>
+                </div>
+                <div class="vector-title">Encrypted Session Malware</div>
+                <div class="vector-desc">Initiates rapid TLS ClientHello handshakes across ports 443/8443 for JA3 and burst timing profiling.</div>
+            </button>
+
+            <button class="vector-card" onclick="launchRecon()">
+                <div class="vector-header">
+                    <span class="vector-code">VECTOR E</span>
+                    <span class="vector-mitre">MITRE // T1046</span>
+                </div>
+                <div class="vector-title">Reconnaissance Port Scan</div>
+                <div class="vector-desc">Performs sequential destination-port fan-out across 25 distinct TCP ports within a 60s window.</div>
+            </button>
+
+            <button class="vector-card" onclick="launchExfiltration()">
+                <div class="vector-header">
+                    <span class="vector-code">VECTOR F</span>
+                    <span class="vector-mitre">MITRE // T1048</span>
+                </div>
+                <div class="vector-title">Asymmetric Data Exfiltration</div>
+                <div class="vector-desc">Transmits an 85KB outbound payload burst to exceed the 6:1 outbound-to-inbound byte ratio threshold.</div>
+            </button>
+        </div>
+
+        <div class="telemetry-label" style="margin-top: 4px;">Execution Telemetry Log</div>
+        <div class="console-box" id="console-log">
+            <div class="log-entry"><span class="log-time">[INIT]</span>Generator ready. Select any vector above to transmit packets...</div>
+        </div>
+    </main>
+
+    <script src="attack.js"></script>
+</body>
+</html>

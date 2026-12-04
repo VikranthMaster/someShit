@@ -6,7 +6,7 @@ import uvicorn
 from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from nfstream import NFStreamer
-from detectors import ThreatDetector
+from detectorsbackup import ThreatDetector
 from fastapi.responses import FileResponse
 
 PROTO_NAMES = {1: "ICMP", 6: "TCP", 17: "UDP", 41: "IPv6", 47: "GRE", 58: "ICMPv6"}
@@ -43,7 +43,7 @@ def run_packet_sniffer():
     detector = ThreatDetector()
     try:
         streamer = NFStreamer(
-            source="usb0",
+            source="wlan0",
             statistical_analysis=True,
             splt_analysis=10,
             idle_timeout=5,
@@ -108,7 +108,7 @@ async def startup_event():
 
 @app.get("/")
 async def get_dashboard():
-    return FileResponse("dashboard.html")
+    return FileResponse("dashboardbackup.html")
 
 @app.websocket("/ws/alerts")
 async def websocket_alerts(websocket: WebSocket):
